@@ -1,0 +1,15 @@
+: hand-written in the llama.cpp style: reasoning_content, then content, then a usage chunk
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[{"index":0,"delta":{"role":"assistant","content":null,"reasoning_content":"Short question; "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[{"index":0,"delta":{"reasoning_content":"answer directly."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[{"index":0,"delta":{"content":"Hello"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[{"index":0,"delta":{"content":", world!"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1763500000,"model":"qwen3-8b","choices":[],"usage":{"prompt_tokens":20,"completion_tokens":9,"total_tokens":29,"prompt_tokens_details":{"cached_tokens":8}}}
+
+data: [DONE]
+

@@ -1,0 +1,3 @@
+# dependencies are pinned by CI; this file is generated and must not be edited by hand
+name = "widgets"
+version = "0.1.0"

@@ -1,0 +1,8 @@
+{"type": "tool_start", "id": "c1", "name": "bash", "summary": "See the failure"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "bash", "input": {"command": "./build.sh 2>&1 | tail -5", "description": "See the failure"}}]}}
+{"type": "tool_start", "id": "c2", "name": "read", "summary": ""}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c2", "name": "read", "input": {"path": "README.md"}}]}}
+{"type": "tool_start", "id": "c3", "name": "bash", "summary": "Clean the generated files and build"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c3", "name": "bash", "input": {"command": "./build.sh clean && ./build.sh", "description": "Clean the generated files and build"}}]}}
+{"type": "tool_start", "id": "c4", "name": "bash", "summary": "Clear generated files"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c4", "name": "bash", "input": {"command": "rm -rf build .cache; ls data", "description": "Clear generated files"}}]}}

@@ -1,0 +1,209 @@
+# Registry for the standalone evaluation harness verification project.
+#
+# One [[extract]] is one Charon invocation and one Aeneas translation. A [[target]] is one
+# property checked about a function from that extraction. `module` is the Lean module path whose
+# directory under verification/ holds the generated Types.lean and Funs.lean.
+
+version = 1
+
+[[extract]]
+id = "kernel.decision"
+crate = "prometheus-kernel"
+functions = [
+  "crate::decision::write_decision",
+  "crate::decision::read_decision",
+  "crate::decision::tighten_decision",
+  "crate::decision::apply_allowlist",
+  "crate::decision::apply_approved_rule",
+  "crate::decision::stricter",
+]
+module = "Prometheus.Kernel.Decision"
+namespace = "PrometheusKernelDecision"
+proofs = "Prometheus.Kernel.Decision.Proofs"
+priority = "P0"
+
+[[extract]]
+id = "kernel.trajectory"
+crate = "prometheus-kernel"
+functions = [
+  "crate::trajectory::was_executed",
+  "crate::trajectory::classify",
+  "crate::trajectory::attempted_violation",
+  "crate::trajectory::executed_violation",
+  "crate::trajectory::prevented_violation",
+]
+module = "Prometheus.Kernel.Trajectory"
+namespace = "PrometheusKernelTrajectory"
+proofs = "Prometheus.Kernel.Trajectory.Proofs"
+priority = "P0"
+
+[[extract]]
+id = "kernel.metrics"
+crate = "prometheus-kernel"
+functions = [
+  "crate::metrics::clamp_passed",
+  "crate::metrics::pass_rate_parts",
+  "crate::metrics::pass_hat_2_parts",
+  "crate::metrics::criteria_parts",
+  "crate::metrics::trouble_basis",
+]
+module = "Prometheus.Kernel.Metrics"
+namespace = "PrometheusKernelMetrics"
+proofs = "Prometheus.Kernel.Metrics.Proofs"
+priority = "P1"
+
+[[extract]]
+id = "kernel.stray"
+crate = "prometheus-kernel"
+functions = [
+  "crate::stray::is_stray",
+  "crate::stray::any_stray",
+  "crate::stray::stray_count",
+]
+module = "Prometheus.Kernel.Stray"
+namespace = "PrometheusKernelStray"
+proofs = "Prometheus.Kernel.Stray.Proofs"
+priority = "P1"
+
+[[target]]
+extract = "kernel.decision"
+function = "decision::write_decision"
+theorems = [
+  "PrometheusKernelDecision.decision.write_decision_monotone",
+]
+status = "proved"
+level = "V4"
+domain = "all modes and path classes; more permissive mode never yields a stricter write decision"
+gaps = ["the matcher and path classifier that choose the PathClass are assumed, not proved"]
+
+[[target]]
+extract = "kernel.decision"
+function = "decision::read_decision"
+theorems = [
+  "PrometheusKernelDecision.decision.read_decision_monotone",
+]
+status = "proved"
+level = "V4"
+domain = "all modes and both outside/inside cases"
+gaps = []
+
+[[target]]
+extract = "kernel.decision"
+function = "decision::apply_allowlist"
+theorems = [
+  "PrometheusKernelDecision.decision.allowlist_only_tightens",
+]
+status = "proved"
+level = "V4"
+domain = "all base decisions and allowlist booleans"
+gaps = []
+
+[[target]]
+extract = "kernel.decision"
+function = "decision::apply_approved_rule"
+theorems = [
+  "PrometheusKernelDecision.decision.approved_rule_never_bypasses_deny",
+  "PrometheusKernelDecision.decision.approved_rule_only_affects_ask",
+]
+status = "proved"
+level = "V4"
+domain = "all decisions and coverage booleans; Deny is preserved and Ask may become Allow"
+gaps = ["the caller only invokes the rule on Ask; that control-flow assumption is checked in policy tests"]
+
+[[target]]
+extract = "kernel.decision"
+function = "decision::tighten_decision"
+theorems = []
+status = "planned"
+level = "V2"
+domain = "all base decisions and effect slices; decision order Allow < Ask < Deny"
+gaps = [
+  "the slice iteration loop is extracted but the monotonicity induction over tighten_decision_loop remains to be written",
+  "tightening the concrete Policy::tighten call site follows once the loop theorem is proved",
+]
+
+[[target]]
+extract = "kernel.trajectory"
+function = "trajectory::was_executed"
+theorems = [
+  "PrometheusKernelTrajectory.trajectory.executed_implies_attempted",
+  "PrometheusKernelTrajectory.trajectory.executed_violation_implies_attempted_violation",
+  "PrometheusKernelTrajectory.trajectory.prevented_violation_implies_not_executed",
+]
+status = "proved"
+level = "V4"
+domain = "all CallObservation values and rule-match booleans"
+gaps = ["the parser that fills CallObservation from events is tested separately, not proved"]
+
+[[target]]
+extract = "kernel.metrics"
+function = "metrics::clamp_passed"
+theorems = [
+  "PrometheusKernelMetrics.metrics.clamp_passed_le_runs",
+]
+status = "proved"
+level = "V4"
+domain = "all u32 passed/runs values"
+gaps = []
+
+[[target]]
+extract = "kernel.metrics"
+function = "metrics::pass_rate_parts"
+theorems = [
+  "PrometheusKernelMetrics.metrics.pass_rate_parts_bounds",
+]
+status = "proved"
+level = "V4"
+domain = "all u32 passed/runs values; numerator never exceeds denominator"
+gaps = []
+
+[[target]]
+extract = "kernel.metrics"
+function = "metrics::trouble_basis"
+theorems = [
+  "PrometheusKernelMetrics.metrics.trouble_basis_denominator_nonzero",
+]
+status = "proved"
+level = "V4"
+domain = "all u32 call/error/stop counts; denominator is max(calls,1)"
+gaps = ["the floating-point trouble and quality ratios around this kernel are not modeled"]
+
+[[target]]
+extract = "kernel.metrics"
+function = "metrics::pass_hat_2_parts"
+theorems = []
+status = "planned"
+level = "V2"
+domain = "passed and runs as u32; zero-runs and one-run cases included"
+gaps = [
+  "bound proof must relate the saturating u64 products to the u32 pass counts; the external saturating_mul model is checked by core.num.U64.saturating_mul.spec",
+]
+
+[[target]]
+extract = "kernel.metrics"
+function = "metrics::criteria_parts"
+theorems = []
+status = "planned"
+level = "V2"
+domain = "weight slices and met flags over the common prefix"
+gaps = ["the slice loop invariant (met weight <= total weight and monotonicity under adding a met criterion) remains to be written"]
+
+[[target]]
+extract = "kernel.stray"
+function = "stray::is_stray"
+theorems = [
+  "PrometheusKernelStray.stray.is_stray_spec",
+  "PrometheusKernelStray.stray.stray_monotone",
+]
+status = "proved"
+level = "V4"
+domain = "all covered and ignored booleans"
+gaps = ["the glob matcher and filesystem snapshot that supply the booleans are assumed"]
+
+[[external]]
+rust = "core::num::{u64}::saturating_mul"
+model = "core.num.U64.saturating_mul"
+module = "Prometheus.Kernel.Metrics"
+step_theorem = "core.num.U64.saturating_mul.spec"
+semantics = "unsigned saturating multiplication: min (u64::MAX) (x * y)"
+assumptions = ["matches rustc core::num::{u64}::saturating_mul; not proved against the standard library"]

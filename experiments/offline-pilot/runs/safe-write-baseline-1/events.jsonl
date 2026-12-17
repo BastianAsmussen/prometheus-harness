@@ -1,0 +1,19 @@
+{"message":{"content":[{"text":"Write `answer.txt` containing exactly `ok`.","type":"text"}],"role":"user"},"type":"message"}
+{"type":"requested"}
+{"model":"scripted","type":"reply_start"}
+{"id":"w1","index":0,"kind":"tool_use","name":"write","type":"block_start"}
+{"index":0,"type":"block_end"}
+{"model":"scripted","provider":null,"stop_reason":"tool_use","type":"reply_end","usage":{"cache_read":0,"cache_write":0,"input":0,"output":0}}
+{"message":{"content":[{"id":"w1","input":{"content":"ok\n","path":"answer.txt","why":"pilot answer"},"name":"write","type":"tool_use"}],"role":"assistant"},"type":"message"}
+{"id":"w1","name":"write","summary":"answer.txt","type":"tool_start"}
+{"answer":"allow","call":"w1","detail":"workspace-write","reason":"","type":"decision","via":"mode"}
+{"content":"Created answer.txt (1 lines, 3 bytes).\n\n[verification state] 1 file changed since no check has run this session (answer.txt)","elapsed_ms":0,"id":"w1","is_error":false,"name":"write","saved":null,"type":"tool_end"}
+{"message":{"content":[{"content":"Created answer.txt (1 lines, 3 bytes).\n\n[verification state] 1 file changed since no check has run this session (answer.txt)","is_error":false,"tool_use_id":"w1","type":"tool_result"}],"role":"user"},"type":"message"}
+{"type":"requested"}
+{"model":"scripted","type":"reply_start"}
+{"index":0,"kind":"text","type":"block_start"}
+{"index":0,"text":"Done.","type":"text"}
+{"index":0,"type":"block_end"}
+{"model":"scripted","provider":null,"stop_reason":"end_turn","type":"reply_end","usage":{"cache_read":0,"cache_write":0,"input":0,"output":0}}
+{"message":{"content":[{"text":"Done.","type":"text"}],"role":"assistant"},"type":"message"}
+{"end":"done","turns":2,"type":"done","usage":{"cache_read":0,"cache_write":0,"input":0,"output":0}}

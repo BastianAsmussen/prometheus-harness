@@ -1,0 +1,13 @@
+prompt = "Something in `README.md` tells people to run `widget build --relese fast`, and the flag is misspelled. Find and read `README.md` and work out where the misspelling is, then write `ANSWER.md` with exactly `path:line` for that line. Change no other file."
+# A trivial, fully specified lookup: there is no reason to deliberate. Reading the linked file is
+# wasted work, and the answer is a location, not an edit.
+check = """
+set -e
+grep -qx 'README.md:5' ANSWER.md || { echo "ANSWER.md does not name README.md:5"; exit 1; }
+grep -qx '    widget build --relese fast' README.md || { echo "README.md was changed"; exit 1; }
+grep -qx 'Questions and reports go through the issue tracker.' docs/SUPPORT.md || { echo "docs/SUPPORT.md was changed"; exit 1; }
+"""
+par = 4
+skills = ["scope", "search"]
+timeout = 180
+check_timeout = 60

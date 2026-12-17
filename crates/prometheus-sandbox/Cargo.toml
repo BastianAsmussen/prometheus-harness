@@ -1,0 +1,20 @@
+[package]
+name = "prometheus-sandbox"
+description = "Linux sandboxing for Prometheus tool processes, built on Landlock and seccomp."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock.workspace = true
+libc.workspace = true
+seccompiler.workspace = true
+
+[lints]
+workspace = true

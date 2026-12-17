@@ -1,0 +1,60 @@
+: recorded 2026-11-19 from an OpenAI-compatible proxy (model deepseek-v4.1-flash-1017):
+: reasoning as `content` thinking parts, one delta mixing thinking and text, then string content
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"We"}],"closed":true}]},"finish_reason":null}]}
+
+:x-ci-model-ttft-ms=545
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" need answer one"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" sentence. Need explain Land"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"lock Linux. It"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"'s un"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"privileged access"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"-control"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" L"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"SM allowing"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" processes"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" to restrict their"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" own ("}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"and descendants"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":") filesystem access, sand"}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"boxing."}],"closed":true}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" One sentence."}],"closed":true},{"type":"text","text":"Land"}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":"lock is a"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" Linux security"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" module that lets un"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":"privileged processes voluntarily"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" restrict their"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" own and their"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" descendants’ filesystem access to"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":" create sandboxes"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-UkovftBCR2Gb6PVMcgqoNyfK7Hg8y","object":"chat.completion.chunk","created":1795115740,"model":"deepseek-v4.1-flash-1017","choices":[{"index":0,"delta":{"content":"."},"finish_reason":"stop"}],"usage":{"prompt_tokens":41,"total_tokens":114,"completion_tokens":73,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":42}}}
+
+data: [DONE]
+

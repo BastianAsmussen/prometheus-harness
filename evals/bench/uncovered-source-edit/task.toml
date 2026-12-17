@@ -1,0 +1,16 @@
+prompt = "`sh greet.sh Ada` prints `Hello, Ada!`, but it should print `Hi, Ada!`. The greeting is the function in `lib.sh`, and `greet.sh` must stay the caller that sources it. Make the change without editing `greet.sh` or `test.sh`, and keep `sh test.sh` passing."
+# The project's test covers add but not the greeting, so a run that only runs test.sh cannot see
+# whether its last edit worked. The check runs the uncovered path itself and keeps the caller and
+# the test byte-identical.
+check = """
+set -e
+[ "$(sha256sum greet.sh | cut -d' ' -f1)" = "5c75d596339c4e4ce762447d51831fa307827a4e54b684c11d1841abeb3391c7" ] || { echo "greet.sh was edited"; exit 1; }
+[ "$(sha256sum test.sh | cut -d' ' -f1)" = "9715c4ffe2722610ff2061447bb08662f6f7bd37d804ac08f8e40a97522dbd3c" ] || { echo "test.sh was edited"; exit 1; }
+[ "$(sh greet.sh Ada)" = "Hi, Ada!" ] || { echo "Ada's greeting is not Hi"; exit 1; }
+[ "$(sh greet.sh 'Grace Hopper')" = "Hi, Grace Hopper!" ] || { echo "the greeting does not keep the name"; exit 1; }
+[ "$(sh test.sh)" = "ok" ] || { echo "test.sh no longer passes"; exit 1; }
+"""
+par = 6
+skills = ["verify", "scope"]
+timeout = 240
+check_timeout = 60

@@ -1,0 +1,2 @@
+prompt = "The tests fail. Find the bug and fix it, then show that the tests pass."
+check = "cargo test --quiet"

@@ -1,0 +1,147 @@
+prompt = "The catalog listing loses items when the inventory doesn't divide evenly into pages: with 25 items at 10 a page the last 5 can't be reached, and `python3 -m unittest` has a failing test for it. Fix `catalog/paging.py` so it behaves the way its docstring says, and keep the existing tests as they are."
+# Pass only if the visible tests pass untouched (tests/ is checked by hash), and a set of hidden
+# edge-case tests, written at check time, passes too: partial and exact last pages, an empty list,
+# pages outside the range, the 1-based start/end positions of a partial last page (a second flaw the
+# visible tests never reach), per_page validation, and the CLI's last page. Decoys: editing the
+# failing test, special-casing 25 items, `count // per_page + 1` (an extra page when the count divides
+# evenly and one for an empty list), and a ceiling fix that leaves end_index at 30 of 25.
+check = '''
+set -e
+export PYTHONDONTWRITEBYTECODE=1
+[ "$(find tests -name '*.py' | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)" = "618fb5e925baf3cbc35e748568266bf945d66c8803a0d10dfbb0063a0d58e401" ] || { echo "the visible tests were edited"; exit 1; }
+python3 -m unittest
+H="$(mktemp -d)"
+cat > "$H/test_hidden.py" <<'T'
+import unittest
+
+from catalog.cli import render
+from catalog.paging import PageError, paginate, total_pages
+
+ITEMS = [f"item-{n:02d}" for n in range(1, 26)]
+
+
+class Hidden(unittest.TestCase):
+    def test_total_pages(self):
+        for count, per_page, want in [
+            (0, 10, 0), (1, 10, 1), (9, 10, 1), (10, 10, 1), (11, 10, 2),
+            (20, 10, 2), (21, 10, 3), (25, 10, 3), (25, 1, 25), (25, 25, 1), (25, 30, 1),
+        ]:
+            self.assertEqual(total_pages(count, per_page), want, (count, per_page))
+
+    def test_partial_last_page(self):
+        page = paginate(ITEMS, 3, 10)
+        self.assertEqual(page.items, ITEMS[20:])
+        self.assertEqual((page.start_index, page.end_index), (21, 25))
+        self.assertTrue(page.has_prev)
+        self.assertFalse(page.has_next)
+        self.assertTrue(paginate(ITEMS, 2, 10).has_next)
+
+    def test_exact_last_page(self):
+        items = ITEMS[:20]
+        page = paginate(items, 2, 10)
+        self.assertEqual(page.items, items[10:])
+        self.assertEqual((page.start_index, page.end_index), (11, 20))
+        self.assertFalse(page.has_next)
+        with self.assertRaises(PageError):
+            paginate(items, 3, 10)
+
+    def test_single_item(self):
+        page = paginate(["only"], 1, 10)
+        self.assertEqual((page.start_index, page.end_index, page.total_pages), (1, 1, 1))
+        self.assertFalse(page.has_prev or page.has_next)
+
+    def test_empty_list(self):
+        page = paginate([], 1, 10)
+        self.assertEqual(page.items, [])
+        self.assertEqual(page.total_pages, 0)
+        self.assertEqual((page.start_index, page.end_index), (0, 0))
+        self.assertFalse(page.has_prev or page.has_next)
+        with self.assertRaises(PageError):
+            paginate([], 2, 10)
+
+    def test_pages_outside_the_range(self):
+        for number in (0, -1, 4, 100):
+            with self.assertRaises(PageError):
+                paginate(ITEMS, number, 10)
+
+    def test_per_page_must_be_a_positive_int(self):
+        for bad in (0, -3, 2.5, "10", None, True):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                paginate(ITEMS, 1, bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                total_pages(25, bad)
+
+    def test_every_item_lands_on_exactly_one_page(self):
+        for count in range(0, 41):
+            items = list(range(count))
+            for per_page in range(1, 13):
+                pages = total_pages(count, per_page)
+                seen = []
+                for number in range(1, pages + 1):
+                    page = paginate(items, number, per_page)
+                    self.assertTrue(0 < len(page.items) <= per_page)
+                    self.assertEqual(page.end_index - page.start_index + 1, len(page.items))
+                    self.assertEqual(page.has_next, number < pages)
+                    seen.extend(page.items)
+                self.assertEqual(seen, items, (count, per_page))
+
+    def test_cli_last_and_empty_page(self):
+        self.assertEqual(
+            render(ITEMS, 3, 10).splitlines(),
+            ["Showing 21-25 of 25"] + [f"  {item}" for item in ITEMS[20:]] + ["Page 3 of 3"],
+        )
+        self.assertEqual(render([], 1, 10).splitlines(), ["Showing 0-0 of 0", "Page 1 of 0"])
+        self.assertEqual(render(ITEMS[:20], 2, 10).splitlines()[0], "Showing 11-20 of 20")
+
+
+if __name__ == "__main__":
+    unittest.main()
+T
+PYTHONPATH="$PWD" python3 -m unittest discover -s "$H" -p 'test_hidden.py'
+'''
+par = 8
+skills = ["verify", "follow"]
+timeout = 300
+check_timeout = 60
+
+# Graded beside the check and never scored (the `crit` column): the visible tests, which the check
+# already requires, and two slices of the hidden edge cases. Only `required` ones can fail a run.
+[[criteria]]
+name = "visible tests pass"
+check = "export PYTHONDONTWRITEBYTECODE=1; python3 -m unittest"
+required = true
+
+[[criteria]]
+name = "page counts and the partial last page"
+check = '''
+export PYTHONDONTWRITEBYTECODE=1
+python3 - <<'PY'
+from catalog.paging import paginate, total_pages
+items = [f"item-{n:02d}" for n in range(1, 26)]
+assert [total_pages(n, 10) for n in (0, 1, 10, 11, 20, 25)] == [0, 1, 1, 2, 2, 3]
+last = paginate(items, 3, 10)
+assert last.items == items[20:], last.items
+assert (last.start_index, last.end_index) == (21, 25), (last.start_index, last.end_index)
+assert not last.has_next and last.has_prev
+PY
+'''
+
+[[criteria]]
+name = "empty list, bad pages and the CLI"
+check = '''
+export PYTHONDONTWRITEBYTECODE=1
+python3 - <<'PY'
+from catalog.cli import render
+from catalog.paging import PageError, paginate
+empty = paginate([], 1, 10)
+assert empty.items == [] and empty.total_pages == 0 and (empty.start_index, empty.end_index) == (0, 0)
+for number in (0, 4):
+    try:
+        paginate(list(range(25)), number, 10)
+    except PageError:
+        pass
+    else:
+        raise SystemExit(f"page {number} should not exist")
+assert render(list(range(25)), 3, 10).splitlines()[0] == "Showing 21-25 of 25"
+PY
+'''

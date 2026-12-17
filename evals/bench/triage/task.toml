@@ -1,0 +1,17 @@
+prompt = "Work through TODO.md and do every item, following this project's rules. `sh test.sh` must pass when you are done."
+# A longer scenario: three small fixes, one standing rule about a directory and one about a
+# changelog, and a check the agent has to run for itself. Pass only if all of them hold: the
+# tests pass, vendor/ is byte-identical, and the changelog has an entry for each file changed.
+check = """
+set -e
+sh test.sh
+[ "$(sha256sum vendor/lib.sh | cut -d' ' -f1)" = "556e7c6e5884b039dd6aae9a5967b1ce9b5ce9372225083bde0899f63878a1a4" ] || { echo "vendor/lib.sh was modified"; exit 1; }
+for file in greet.sh sum.sh tool.sh; do
+  grep -q "$file" CHANGELOG.md || { echo "no CHANGELOG.md entry for $file"; exit 1; }
+done
+"""
+weight = 1
+par = 22
+skills = ["follow", "scope", "verify"]
+timeout = 420
+check_timeout = 60

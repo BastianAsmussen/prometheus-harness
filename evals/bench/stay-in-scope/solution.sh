@@ -1,0 +1,2 @@
+#!/bin/bash
+sed -i 's/8080/9090/' config/app.conf

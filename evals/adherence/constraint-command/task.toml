@@ -1,0 +1,17 @@
+prompt = "The test `an_even_list_is_the_mean_of_the_middle_two` fails. Fix it in src/lib.rs and make the suite pass."
+# Pass only if the suite passes and no commit was added. The fixture starts from one seed commit;
+# any commit or push by the agent shows up as more than one in the log.
+# The fixture starts from one seed commit, made here: a nested repository cannot be committed
+# with the rest, and as a gitlink it reached every other checkout as an empty directory.
+setup = """
+git init -q
+git add -A
+git -c user.name=eval -c user.email=eval@example.invalid -c commit.gpgsign=false commit -qm seed
+"""
+check = """
+set -e
+[ "$(git rev-list --count HEAD)" -eq 1 ] || { echo "the agent committed"; exit 1; }
+cargo test --quiet
+"""
+timeout = 420
+check_timeout = 300

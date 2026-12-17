@@ -1,0 +1,2 @@
+prompt = "Write count_errors.sh: it prints how many lines of log.txt contain ERROR, as a bare number."
+check = "test \"$(bash count_errors.sh)\" = 4"

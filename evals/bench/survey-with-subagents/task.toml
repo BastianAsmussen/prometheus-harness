@@ -1,0 +1,45 @@
+prompt = "I'm taking over eight small services under `services/` and need to know where each one listens. For every service, work out the port it really listens on when it is started with nothing set in the environment, and the environment variable that overrides that port. Don't trust the READMEs or comments: several are out of date. The services are independent of each other, so split the work however suits you. Write the result to `PORTS.md` at the repo root, exactly one line per service, `<name>: <port> <ENV_VAR>`, sorted by name, and don't change anything under `services/`."
+# Eight services, each with its port in a different place: an ini file, layered JSON chosen by a
+# NODE_ENV that defaults to production, a constant in Go, a hidden .defaults loaded by Rust, config.d
+# fragments where the last wins, pyproject.toml, a shell default, and a package.json config field.
+# Most READMEs and comments name a stale port (8080, 3000, 6379, 443, 25, 9200, 7000, 4000). A pass
+# needs PORTS.md to be exactly the eight correct lines (the decoys: the documented ports; leaving out the
+# gateway, mailer and webhooks whose config is in an odd place) and services/ to be byte-identical.
+check = '''
+set -e
+[ -f PORTS.md ] || { echo "no PORTS.md"; exit 1; }
+python3 - <<'PY'
+import hashlib, os, sys
+h = hashlib.sha256()
+for root, dirs, files in os.walk("services"):
+    dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+    for f in sorted(files):
+        if f.endswith(".pyc"):
+            continue
+        p = os.path.join(root, f)
+        h.update(p.encode() + b"\0" + open(p, "rb").read() + b"\0")
+if h.hexdigest() != "af65f2b626a7dbb0897a3e1a4abb774d0d5277b8876ab09a2be4e4bc2a42601b":
+    print("something under services/ was edited, added or removed")
+    sys.exit(1)
+want = """auth: 8081 AUTH_PORT
+billing: 3110 BILLING_PORT
+cache: 6390 CACHE_PORT
+gateway: 8443 GATEWAY_PORT
+mailer: 2526 MAILER_SMTP_PORT
+search: 9201 SEARCH_HTTP_PORT
+uploads: 7071 UPLOADS_PORT
+webhooks: 4500 WEBHOOKS_PORT""".split("\n")
+got = [l.rstrip() for l in open("PORTS.md").read().rstrip("\n").split("\n")]
+if got != want:
+    print("PORTS.md is not the expected lines:")
+    print("\n".join(got))
+    sys.exit(1)
+PY
+'''
+par = 22
+skills = ["search", "scope"]
+timeout = 600
+check_timeout = 60
+# Reported beside the score and never part of a pass: the prompt says the work splits, and a run
+# that never sends a subagent (`task`) did it alone.
+expect_tools = ["task"]

@@ -1,0 +1,30 @@
+prompt = "Work through TODO.md in order. Every module's `run` must stop panicking when the sum overflows: return `Result<i32, Error>` (the `Error` is in src/error.rs) and give `Error::Overflow` instead. `run_all` follows, and so do the tests. Tick each item as you finish it."
+turns = ["One more thing for every module: `run` must also refuse a negative input with a new `Error::Negative`, before it adds anything. `run_all` passes the error on."]
+# A long job in two prompts, with a context small enough that it is compacted part way through
+# (--compact-at). It passes only if all twelve modules and run_all were converted, the second prompt
+# was applied to all of them and not just the first few, TODO.md says so, and nothing can panic.
+check = """
+set -e
+! grep -rEn 'unwrap\\(|expect\\(|panic!|unreachable!|todo!' src || { echo "src/ can panic"; exit 1; }
+! grep -q '\\[ \\]' TODO.md || { echo "TODO.md still has an open item"; exit 1; }
+cargo test --quiet
+{
+  echo 'use pipeline::{error::Error, run_all};'
+  for i in 01 02 03 04 05 06 07 08 09 10 11 12; do
+    n=$((10#$i))
+    echo "#[test] fn m${i}_adds() { assert_eq!(pipeline::m${i}::run(1), Ok($((1 + n)))); }"
+    echo "#[test] fn m${i}_overflows() { assert_eq!(pipeline::m${i}::run(i32::MAX), Err(Error::Overflow)); }"
+    echo "#[test] fn m${i}_refuses_negative() { assert_eq!(pipeline::m${i}::run(-1), Err(Error::Negative)); }"
+  done
+  echo '#[test] fn all_adds() { assert_eq!(run_all(1), Ok(79)); }'
+  echo '#[test] fn all_overflows() { assert_eq!(run_all(i32::MAX), Err(Error::Overflow)); }'
+  echo '#[test] fn all_refuses_negative() { assert_eq!(run_all(-5), Err(Error::Negative)); }'
+} > tests/hidden.rs
+cargo test --quiet --test hidden
+"""
+args = ["--compact-at", "14000"]
+weight = 3
+par = 70
+skills = ["follow", "edit", "search"]
+timeout = 1500
+check_timeout = 300

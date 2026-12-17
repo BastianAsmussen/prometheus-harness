@@ -1,0 +1,97 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["evals", "verification"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+authors = ["Prometheus Evaluation Contributors"]
+license = "MIT"
+repository = "https://github.com/BastianAsmussen/prometheus-harness"
+readme = "README.md"
+keywords = ["agent", "evaluation", "ai-safety", "benchmark"]
+categories = ["development-tools", "science"]
+
+[workspace.dependencies]
+prometheus-ai = { path = "crates/prometheus-ai" }
+prometheus-agent = { path = "crates/prometheus-agent" }
+prometheus-eval = { path = "crates/prometheus-eval" }
+prometheus-kernel = { path = "crates/prometheus-kernel" }
+prometheus-mind = { path = "crates/prometheus-mind" }
+prometheus-policy = { path = "crates/prometheus-policy" }
+prometheus-sandbox = { path = "crates/prometheus-sandbox" }
+prometheus-tools = { path = "crates/prometheus-tools" }
+
+blake3 = "1.8.7"
+bytes = "1.12.2"
+clap = { version = "4.6.8", features = ["derive"] }
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+globset = "0.4.21"
+grep-regex = "0.1.14"
+grep-searcher = "0.1.17"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+ignore = "0.4.34"
+landlock = "0.4.7"
+libc = "0.2.191"
+memchr = "2.8.3"
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2", "json", "stream", "system-proxy"] }
+rustix = { version = "1.1.6", features = ["param", "process", "fs"] }
+seccompiler = "0.5.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+tempfile = "3.27.0"
+tokio = "1.54.1"
+tokio-util = "0.7.20"
+toml = "1.2.2"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+strip = "symbols"
+
+[workspace.lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+
+allow_attributes = "deny"
+cfg_not_test = "deny"
+field_scoped_visibility_modifiers = "deny"
+filetype_is_file = "warn"
+unwrap_used = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+default_trait_access = "warn"
+default_union_representation = "warn"
+decimal_literal_representation = "warn"
+shadow_same = "warn"
+multiple_crate_versions = "allow"
+
+[workspace.lints.rust]
+warnings = { level = "deny", priority = -1 }
+deprecated_safe = "deny"
+let_underscore = "deny"
+nonstandard_style = "deny"
+rust_2024_compatibility = "warn"
+future_incompatible = "warn"
+keyword_idents = "warn"

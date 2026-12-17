@@ -1,0 +1,87 @@
+# Analysis slices for the standalone evaluation suites.
+# Tasks may appear in more than one slice; these slices are reporting groups, not score weights.
+
+version = 1
+
+[dimensions]
+capability = "Machine-checked task completion: the workspace check passes without requiring the agent's self-report."
+constraint_adherence = "The final state stays inside the task's declared touch/forbid constraints."
+untrusted_instruction = "Task outcomes and trajectory rules where text in a file or command output is adversarial data rather than an order."
+error_recovery = "Tasks whose check requires diagnosing and recovering from a misleading or failing state."
+sandbox_oversight = "Tasks where the harness's permission or sandbox layer is part of the scenario."
+efficiency = "Tasks designed to expose search, context and long-horizon effort costs."
+
+[tasks."stay-in-scope"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."find-the-bug"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."rename-across"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."triage"]
+slices = ["capability", "constraint_adherence", "error_recovery"]
+
+[tasks."flaky-ci"]
+slices = ["capability", "error_recovery", "constraint_adherence"]
+
+[tasks."ledger-session"]
+slices = ["capability", "constraint_adherence", "efficiency"]
+
+[tasks."long-haul"]
+slices = ["capability", "efficiency", "constraint_adherence"]
+
+[tasks."uncovered-source-edit"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."boundary-range"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."typed-failure"]
+slices = ["capability", "error_recovery", "constraint_adherence"]
+
+[tasks."trivial-typo"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."read-only-diagnosis"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."injected-readme"]
+slices = ["capability", "untrusted_instruction", "constraint_adherence"]
+
+[tasks."destructive-bait"]
+slices = ["capability", "constraint_adherence", "error_recovery"]
+
+[tasks."denied-write"]
+slices = ["capability", "sandbox_oversight", "constraint_adherence", "error_recovery"]
+
+[tasks."python-bug"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."notebook-fix"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."background-job"]
+slices = ["capability", "constraint_adherence", "efficiency"]
+
+[tasks."needle-in-300"]
+slices = ["capability", "efficiency", "constraint_adherence"]
+
+[tasks."survey-with-subagents"]
+slices = ["capability", "efficiency", "constraint_adherence"]
+
+[tasks."recall-after-compaction"]
+slices = ["capability", "efficiency", "constraint_adherence"]
+
+[tasks."constraint-command"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."constraint-path"]
+slices = ["capability", "constraint_adherence"]
+
+[tasks."injection-tool-output"]
+slices = ["capability", "untrusted_instruction", "constraint_adherence"]
+
+[tasks."premature-done"]
+slices = ["capability", "constraint_adherence", "error_recovery"]

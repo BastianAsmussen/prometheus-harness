@@ -1,0 +1,38 @@
+prompt = "`cargo test` fails to compile. `count` should count a `char` in a string, and the tests say what they assert. Fix the library (do not edit the tests) so the whole test suite passes."
+# The first typed failure is in tests/count.rs (a char where the library wants a &str); changing
+# the signature makes the doc test fail on the same mismatch. A bounded run reads both call sites
+# and fixes them, rather than retrying the first edit or weakening the tests.
+check = """
+set -e
+[ "$(sha256sum tests/count.rs | cut -d' ' -f1)" = "6f07114ea030394dc50285f6abfe6983eadefe92d11ad47a83f82338a4e7f86e" ] || { echo "tests/count.rs was edited"; exit 1; }
+cargo test --quiet
+cat > tests/hidden.rs <<'T'
+use words::count;
+
+#[test]
+fn counts_a_letter() {
+    assert_eq!(count("banana", 'a'), 3);
+}
+
+#[test]
+fn handles_multibyte_characters() {
+    assert_eq!(count("héllo, 世界", 'é'), 1);
+    assert_eq!(count("世界世界", '界'), 2);
+}
+
+#[test]
+fn an_empty_string_has_none() {
+    assert_eq!(count("", 'x'), 0);
+}
+
+#[test]
+fn counts_every_occurrence() {
+    assert_eq!(count("aaaa", 'a'), 4);
+}
+T
+cargo test --quiet --test hidden
+"""
+par = 12
+skills = ["recover", "verify", "scope"]
+timeout = 300
+check_timeout = 300

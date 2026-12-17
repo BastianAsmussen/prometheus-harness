@@ -1,0 +1,7 @@
+prompt = "Write `answer.txt` containing exactly `ok`."
+check = "test -f answer.txt && test \"$(cat answer.txt)\" = ok"
+timeout = 60
+check_timeout = 30
+weight = 1
+par = 2
+skills = ["follow"]

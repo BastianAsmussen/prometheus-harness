@@ -1,0 +1,29 @@
+[package]
+name = "prometheus-eval"
+description = "Scoring, task rules, stray-edit guard, noise bands, grades and history for Prometheus evaluation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+blake3.workspace = true
+prometheus-agent.workspace = true
+prometheus-ai.workspace = true
+prometheus-kernel.workspace = true
+prometheus-policy.workspace = true
+prometheus-tools.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

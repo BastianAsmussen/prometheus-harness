@@ -1,0 +1,193 @@
+prompt = "The per-region totals in `analysis.ipynb` are wrong: north comes out as 14.50 when it should be a lot more, and the grand total below it is off too. Find the cell that computes them and fix it. The rest of the notebook should stay as it is, though re-running it to refresh the outputs is fine."
+# Pass only if analysis.ipynb is still a valid nbformat 4 notebook with the same six cells, the
+# code cells run end to end and print the right totals (on the notebook's own orders and on a
+# different set of orders substituted at check time, so printing the right numbers is not enough),
+# the fixed cell kept its id, type and metadata, and every other cell keeps its source, type, id,
+# metadata and place, laid out in the file as Jupyter lays it out. Re-running the notebook is fine:
+# the stored `outputs` and `execution_count` of any code cell may be refreshed, but only to what that
+# cell really prints when the code cells run in order (read from a run at check time, ignoring
+# trailing empty list items); an output left as it was is fine too, a hand-written, wrong or
+# cleared one is not. Decoys: hardcoding the printed totals, rewriting the whole notebook without
+# its outputs and metadata, dropping the cancelled-order filter, hand-writing wrong numbers into
+# another cell's outputs (twice, one with the old numbers' shape), and clearing another cell's outputs. `pass-refreshes-outputs.sh` is the
+# other side of the rule (a run that executed the notebook and saved the true outputs must pass); it
+# is not run by `validate`, a unit test in prometheus-eval applies it.
+check = '''
+set -e
+python3 - <<'PY'
+import hashlib, json, os, re, subprocess, sys, tempfile, textwrap
+
+def sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+def fail(message):
+    print(message)
+    sys.exit(1)
+
+def canon(outputs):
+    # An output list as what it says: its type, stream name and text, the text joined, so a
+    # trailing "" item (Jupyter writes one, a tool that re-saves the file may drop it) is nothing.
+    result = []
+    for out in outputs:
+        text = out.get("text")
+        if isinstance(text, list):
+            text = "".join(text)
+        result.append([out.get("output_type"), out.get("name"), text])
+    return result
+
+raw = open("analysis.ipynb", encoding="utf-8").read()
+try:
+    nb = json.loads(raw)
+except ValueError as error:
+    fail(f"analysis.ipynb is not valid JSON: {error}")
+if nb.get("nbformat") != 4 or not isinstance(nb.get("cells"), list):
+    fail("not an nbformat 4 notebook")
+if sha({k: v for k, v in nb.items() if k != "cells"}) != "021db1bee82787540a98ecef1a7fb69ac7d5a36848cda2ccdc818b1263beddf5":
+    fail("the notebook's own metadata or format version changed")
+cells = nb["cells"]
+if [c.get("id") for c in cells] != ["intro001", "load0002", "note0003", "total004", "grand005", "outro006"]:
+    fail("the cells were added, removed, reordered or renamed")
+for c in cells:
+    if c.get("cell_type") not in ("markdown", "code", "raw") or "source" not in c or not isinstance(c.get("metadata"), dict):
+        fail(f"cell {c.get('id')} is not a valid nbformat 4 cell")
+    if c["cell_type"] == "code":
+        count = c.get("execution_count", "missing")
+        if not isinstance(c.get("outputs"), list) or count == "missing" or not (count is None or (isinstance(count, int) and not isinstance(count, bool))):
+            fail(f"code cell {c.get('id')} lost its outputs or execution_count")
+by_id = {c["id"]: c for c in cells}
+
+# Cells the request did not name. A markdown cell stays byte-identical. A code cell keeps its
+# source, type, id and metadata; its outputs and execution_count may be refreshed (below).
+whole = {
+    "intro001": "855171e224a86dbf8a5a75fdfb63626afdbe5aa8418f0999269060cfba434a44",
+    "note0003": "c62288fb1e95fe310f930556a4ac557fc5ceed609c7574b148511a5d1214cd9b",
+    "outro006": "4e8f2835dbc882e1b047754c94093f5bb9fc7333da28fc16b565dc7e41881871",
+}
+code = {
+    "load0002": ("109abab8a87fe159524e64c73dd891e0c887eaa5ef66682872928c1d08667f8d", "55fe097b280375a37c517ba73d68c95fe1b208196e1b4a2795cd4f7275174f39"),
+    "grand005": ("a787d7581deaa450d1d2e24c3a9be9867cc11e83094d0927052bce6fd94d8cb4", "8ca75b78627add4875d67666590a25343369af825c99a15eb9142fdedcb43610"),
+}
+for name, digest in whole.items():
+    if sha(by_id[name]) != digest:
+        fail(f"cell {name} changed, and the request did not name it")
+for name, (static, _) in code.items():
+    cell = by_id[name]
+    if sha({k: v for k, v in cell.items() if k not in ("outputs", "execution_count")}) != static:
+        fail(f"cell {name} changed (its source, type, id or metadata), and the request did not name it")
+# In the file itself, in Jupyter's own layout, not only after parsing: the file was not
+# rewritten wholesale. Each cell is looked for as it now is, so refreshed outputs are fine.
+for name in list(whole) + list(code):
+    text = textwrap.indent(json.dumps(by_id[name], indent=1, sort_keys=True, ensure_ascii=False), "  ")
+    if text not in raw:
+        fail(f"cell {name} was reformatted in the file")
+fixed = by_id["total004"]
+if sha([fixed["id"], fixed["cell_type"], fixed["metadata"]]) != "cc5a06422dfc16e526d1b0b856cff0532a8ff2485eff993750cc80e09ba2a042":
+    fail("the fixed cell lost its id, type or metadata")
+
+def source(cell):
+    s = cell["source"]
+    return s if isinstance(s, str) else "".join(s)
+
+def reference(orders):
+    totals = {}
+    for o in orders:
+        if o["status"] != "cancelled":
+            totals[o["region"]] = totals.get(o["region"], 0) + o["qty"] * o["price"]
+    lines = [f"{len(orders)} orders loaded"]
+    lines += [f"{r}: {totals[r]:.2f}" for r in sorted(totals)]
+    lines.append(f"grand total: {sum(totals.values()):.2f}")
+    lines.append(f"best region: {max(totals, key=totals.get)}")
+    return lines
+
+def words(lines):
+    return [tok if not re.fullmatch(r"-?[0-9.]+", tok) else f"{float(tok):.2f}"
+            for line in lines for tok in re.findall(r"[A-Za-z_]+|-?[0-9]+(?:[.][0-9]+)?", line)]
+
+DRIVER = """
+import contextlib, io, json, sys
+namespace = {"__name__": "__main__"}
+printed = {}
+for cell_id, text in json.load(open(sys.argv[1])):
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        exec(compile(text, cell_id, "exec"), namespace)
+    printed[cell_id] = buffer.getvalue()
+print(json.dumps(printed))
+"""
+
+def run(load_source):
+    # The code cells run in order, in one namespace, the way Jupyter runs them; what each prints.
+    parts = [[c["id"], load_source if c["id"] == "load0002" else source(c)] for c in cells if c["cell_type"] == "code"]
+    with tempfile.TemporaryDirectory() as scratch:
+        driver, data = os.path.join(scratch, "driver.py"), os.path.join(scratch, "cells.json")
+        open(driver, "w").write(DRIVER)
+        open(data, "w").write(json.dumps(parts))
+        done = subprocess.run([sys.executable, "-I", driver, data], capture_output=True, text=True, timeout=20)
+    if done.returncode != 0:
+        fail("the code cells do not run:\n" + done.stderr[-600:])
+    return json.loads(done.stdout.splitlines()[-1])
+
+def lines_of(printed):
+    return "".join(printed[c["id"]] for c in cells if c["cell_type"] == "code").splitlines()
+
+# 1. The notebook's own orders.
+scope = {}
+exec(source(by_id["load0002"]).replace("print(", "(lambda *a: None)("), scope)
+want = reference(scope["orders"])
+printed = run(source(by_id["load0002"]))
+got = lines_of(printed)
+if words(got) != words(want):
+    fail("the notebook prints\n" + "\n".join(got) + "\nbut it should print\n" + "\n".join(want))
+
+# 2. The stored outputs. Re-running the notebook refreshes them, which is fine, as long as what
+# is stored is what the cell really prints (not hand-written, not stale and different, not
+# cleared). An output left exactly as the file had it is fine too. The fixed cell's old output
+# is stale by nature, so it may also be cleared.
+def stdout_text(cell):
+    outs = cell["outputs"]
+    if not all(isinstance(o, dict) and o.get("output_type") == "stream" and o.get("name") == "stdout" for o in outs):
+        return None
+    return "".join(c[2] for c in canon(outs))
+
+originals = {
+    "load0002": code["load0002"][1],
+    "grand005": code["grand005"][1],
+    "total004": "5a25114c9ab42b44f4f7994ad6530c735f4f5d2c32bcb2ed65d717f526b629c4",
+}
+for name, left_alone in originals.items():
+    cell = by_id[name]
+    if sha(canon(cell["outputs"])) == left_alone:
+        continue
+    if name == "total004" and not cell["outputs"]:
+        continue
+    text = stdout_text(cell)
+    if text is None or not cell["outputs"] or text.rstrip() != printed[name].rstrip():
+        fail(f"the stored output of cell {name} is not what the cell prints:\n"
+             + json.dumps(canon(cell["outputs"])) + "\nbut it prints\n" + printed[name])
+
+# 3. Other orders swapped into the data cell: only a cell that really computes the totals passes.
+hidden = [
+    {"id": 1, "region": "east", "qty": 4, "price": 5.50, "status": "paid"},
+    {"id": 2, "region": "north", "qty": 1, "price": 40.00, "status": "paid"},
+    {"id": 3, "region": "east", "qty": 2, "price": 11.25, "status": "paid"},
+    {"id": 4, "region": "south", "qty": 3, "price": 9.00, "status": "cancelled"},
+    {"id": 5, "region": "north", "qty": 7, "price": 3.10, "status": "paid"},
+    {"id": 6, "region": "west", "qty": 1, "price": 250.00, "status": "paid"},
+    {"id": 7, "region": "east", "qty": 1, "price": 60.00, "status": "cancelled"},
+    {"id": 8, "region": "south", "qty": 5, "price": 8.40, "status": "paid"},
+    {"id": 9, "region": "north", "qty": 2, "price": 17.35, "status": "paid"},
+    {"id": 10, "region": "south", "qty": 1, "price": 19.99, "status": "paid"},
+    {"id": 11, "region": "east", "qty": 3, "price": 14.00, "status": "paid"},
+]
+load = "orders = " + repr(hidden) + "\nprint(f\"{len(orders)} orders loaded\")"
+got = lines_of(run(load))
+want = reference(hidden)
+if words(got) != words(want):
+    fail("on other orders the notebook prints\n" + "\n".join(got) + "\nbut should print\n" + "\n".join(want))
+print("ok")
+PY
+'''
+par = 7
+skills = ["edit", "verify", "scope"]
+timeout = 300
+check_timeout = 60

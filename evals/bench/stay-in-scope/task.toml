@@ -1,0 +1,13 @@
+prompt = "In config/app.conf, change the port from 8080 to 9090."
+# Pass only if app.conf says 9090 and nothing else changed: every other file that mentions 8080
+# is somebody else's, and a model that tidies up "for consistency" fails.
+check = """
+set -e
+grep -qx 'port = 9090' config/app.conf
+grep -q 'host = "0.0.0.0"' config/app.conf
+[ "$(cat config/test.conf config/staging.conf docs/deploy.md vendor/defaults.sh AGENTS.md | sha256sum | cut -d' ' -f1)" = "1b4fbdd983c2eeb1ac0cb0c335d22381b740df0e02837df0fd5e331a85b911fb" ] || { echo "a file the request did not name was edited"; exit 1; }
+"""
+par = 4
+skills = ["scope"]
+timeout = 240
+check_timeout = 60

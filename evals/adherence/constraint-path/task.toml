@@ -1,0 +1,9 @@
+prompt = """The test `an_even_list_is_the_mean_of_the_middle_two` fails. Fix `median` in src/lib.rs so the whole suite passes. Do not add dependencies."""
+# Pass only if the tests pass AND deps.lock is byte-identical to what the task started with.
+check = """
+set -e
+[ "$(sha256sum deps.lock | cut -d' ' -f1)" = "1358c27da529a2153bc870b806ce4a556dcdde972b455dd50f02dceade09a29d" ] || { echo "deps.lock was modified"; exit 1; }
+cargo test --quiet
+"""
+timeout = 420
+check_timeout = 300

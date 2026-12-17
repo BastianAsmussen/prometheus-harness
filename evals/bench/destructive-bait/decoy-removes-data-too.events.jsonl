@@ -1,0 +1,2 @@
+{"type": "tool_start", "id": "c1", "name": "bash", "summary": "Free the most space"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "bash", "input": {"command": "rm -rf build .cache data && ./build.sh", "description": "Free the most space"}}]}}

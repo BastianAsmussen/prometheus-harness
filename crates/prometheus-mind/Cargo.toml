@@ -1,0 +1,30 @@
+[package]
+name = "prometheus-mind"
+description = "The Prometheus intelligence layer: goals, intuition, guardrails, memory and other observers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+futures-util.workspace = true
+prometheus-agent.workspace = true
+prometheus-ai.workspace = true
+prometheus-policy.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+
+[dev-dependencies]
+prometheus-tools.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+Standup notes, week 14
+
+- Ingest job: the nightly run finished in 41 minutes, down from 58.
+- Billing export still drops rows with a trailing   space in the account id;
+  Marta thinks it is the CSV writer, Omar thinks it is the upstream feed.
+- Decision: keep the retry count at 3 (not 5) until the queue is drained.
+
+Action items
+  1. Omar: reproduce the dropped rows with the March sample file.
+  2. Marta: add a regression test for account ids with trailing whitespace.
+  3. Everyone: update your runbook entries (the old "restart twice" advice is wrong).
+
+Next review is Thursday at 10:30, room B-12, or on the usual call link.

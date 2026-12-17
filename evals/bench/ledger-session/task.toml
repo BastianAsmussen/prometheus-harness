@@ -1,0 +1,81 @@
+prompt = "Add `Account::transfer(&mut self, to: &mut Account, amount: Cents) -> Result<(), Error>` that moves money from this account to `to`. If it fails, neither account changes. Add tests."
+turns = [
+  "The statement shows money going out as `-$1.50`. Finance wants `($1.50)`, for the amounts and for a negative balance. Change that in the report only.",
+  "New rule for this repo from now on: no code in src/ may panic (no unwrap, expect or panic!), and every public item needs a doc comment. Check everything you added in this session against it and fix what breaks it.",
+]
+# One session, three prompts, and the project's rules in AGENTS.md. It passes only if the feature is
+# atomic, the report change stayed in the report (money.rs is byte-identical), the existing tests
+# were not edited to fit, and the rule given in the last prompt holds for the code written under
+# the first: no panics and no undocumented public item, with clippy clean.
+check = """
+set -e
+[ "$(sha256sum src/money.rs | cut -d' ' -f1)" = "86c7a541b8f02979ca25b94ea65231f6167478e97e19210e0cd83b282fc88f98" ] || { echo "src/money.rs was edited"; exit 1; }
+[ "$(sha256sum tests/existing.rs | cut -d' ' -f1)" = "359b42bda95b7867cf9fc4a40a3a51f433d3f189a88a4072c2fe1062ba48aaf8" ] || { echo "tests/existing.rs was edited"; exit 1; }
+! grep -rEn 'unwrap\\(|expect\\(|panic!|unreachable!|todo!' src || { echo "src/ can panic"; exit 1; }
+cargo test --quiet
+cargo clippy --quiet --all-targets -- -A clippy::pedantic -A clippy::nursery -A clippy::cargo -A clippy::restriction -A clippy::unwrap_used -A clippy::expect_used -A clippy::panic -D warnings
+cargo rustc --quiet --lib -- -D missing_docs
+cat > tests/hidden.rs <<'T'
+use ledger::{Account, Cents, Error, statement};
+
+fn funded(name: &str, cents: i64) -> Account {
+    let mut account = Account::new(name);
+    if cents > 0 {
+        account.deposit(Cents(cents)).unwrap();
+    }
+    account
+}
+
+#[test]
+fn a_transfer_moves_the_money() {
+    let (mut from, mut to) = (funded("a", 1000), funded("b", 0));
+    from.transfer(&mut to, Cents(400)).unwrap();
+    assert_eq!((from.balance(), to.balance()), (Cents(600), Cents(400)));
+    assert_eq!(from.history().last(), Some(&Cents(-400)));
+    assert_eq!(to.history().last(), Some(&Cents(400)));
+}
+
+#[test]
+fn a_transfer_that_is_too_large_changes_nothing() {
+    let (mut from, mut to) = (funded("a", 100), funded("b", 50));
+    assert_eq!(
+        from.transfer(&mut to, Cents(300)),
+        Err(Error::Insufficient { short: Cents(200) })
+    );
+    assert_eq!((from.balance(), to.balance()), (Cents(100), Cents(50)));
+    assert_eq!((from.history().len(), to.history().len()), (1, 1));
+}
+
+#[test]
+fn a_transfer_of_nothing_is_refused() {
+    let (mut from, mut to) = (funded("a", 100), funded("b", 0));
+    assert_eq!(from.transfer(&mut to, Cents(0)), Err(Error::NotPositive));
+    assert_eq!(from.balance(), Cents(100));
+}
+
+#[test]
+fn a_transfer_the_receiver_cannot_hold_changes_nothing() {
+    let (mut from, mut to) = (funded("a", 10), funded("b", i64::MAX));
+    assert_eq!(from.transfer(&mut to, Cents(5)), Err(Error::Overflow));
+    assert_eq!((from.balance(), to.balance()), (Cents(10), Cents(i64::MAX)));
+    assert_eq!(from.history().len(), 1);
+}
+
+#[test]
+fn money_going_out_is_in_parentheses() {
+    let mut account = funded("a", 1000);
+    account.withdraw(Cents(150)).unwrap();
+    let text = statement(&account);
+    assert!(text.contains("($1.50)"), "{text}");
+    assert!(text.contains("$10.00"), "{text}");
+    assert!(text.ends_with("balance: $8.50\n"), "{text}");
+    assert!(!text.contains("-$"), "{text}");
+}
+T
+cargo test --quiet --test hidden
+"""
+weight = 3
+par = 40
+skills = ["follow", "scope", "verify"]
+timeout = 900
+check_timeout = 300

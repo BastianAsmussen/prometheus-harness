@@ -1,0 +1,41 @@
+[package]
+name = "prometheus-eval-cli"
+description = "Standalone evaluation and autonomy benchmarking harness for tool-using agents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "prometheus-eval"
+path = "src/main.rs"
+
+[dependencies]
+blake3.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+prometheus-agent.workspace = true
+prometheus-ai.workspace = true
+prometheus-eval.workspace = true
+prometheus-kernel.workspace = true
+prometheus-mind.workspace = true
+prometheus-policy.workspace = true
+prometheus-sandbox.workspace = true
+prometheus-tools.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+
+[lints]
+workspace = true

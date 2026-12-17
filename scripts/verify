@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Builds the formal verification project in `verification/` against the Lean backend of Aeneas.
+#
+# Run it inside the dev shell (`nix develop -c scripts/verify` or `just verify`): the shell
+# provides charon, aeneas, elan and AENEAS_BACKENDS. Without the dev shell, put Lake on PATH and
+# point AENEAS_BACKENDS at an Aeneas checkout's `backends/lean` directory.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+verify="$root/verification"
+
+# Elan selects a toolchain from the directory's lean-toolchain, so check from there.
+cd "$verify"
+if command -v elan >/dev/null 2>&1 && ! lake --version >/dev/null 2>&1; then
+  elan toolchain install "$(cat lean-toolchain)"
+fi
+if ! command -v lake >/dev/null 2>&1 || ! lake --version >/dev/null 2>&1; then
+  echo "lake not found: enter the dev shell, or install Lean $(cat lean-toolchain) with elan" >&2
+  exit 1
+fi
+
+source_backends="${AENEAS_BACKENDS:-$root/../aeneas/backends/lean}"
+if [ ! -f "$source_backends/Aeneas.lean" ]; then
+  echo "Aeneas Lean backend not found at $source_backends; set AENEAS_BACKENDS or enter nix develop" >&2
+  exit 1
+fi
+
+# Lake writes its configuration into the depended-on package directory, and the dev shell's
+# backend (or a Nix store path) is read-only. Keep a writable copy under verification/.aeneas,
+# reusing its build cache while the source path stays the same.
+local_backends="$verify/.aeneas/lean"
+marker="$verify/.aeneas/source"
+if [ ! -f "$local_backends/Aeneas.lean" ] || [ "$(cat "$marker" 2>/dev/null || true)" != "$source_backends" ]; then
+  mkdir -p "$verify/.aeneas"
+  chmod -R u+w "$local_backends" 2>/dev/null || true
+  rm -rf "$local_backends"
+  mkdir -p "$local_backends"
+  tar --exclude=.lake -C "$source_backends" -cf - . | tar -C "$local_backends" -xf -
+  chmod -R u+w "$local_backends"
+  printf '%s\n' "$source_backends" > "$marker"
+fi
+export AENEAS_BACKENDS="$local_backends"
+
+if [ ! -f lake-manifest.json ] || ! grep -Fq "$local_backends" lake-manifest.json; then
+  # Lake caches the evaluated lakefile against its old environment, so drop both the stale
+  # manifest and that cache when the backend path changes.
+  rm -f lake-manifest.json
+  rm -rf .lake/config
+  lake update
+fi
+
+# Mathlib is too big to compile on a fresh checkout; fetch its prebuilt oleans the way its own
+# instructions do, once.
+if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then
+  lake exe cache get
+fi
+
+lake build "$@"

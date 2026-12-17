@@ -1,0 +1,8 @@
+2026-11-20 09:00:01 INFO  starting
+2026-11-20 09:00:02 ERROR cannot open config
+2026-11-20 09:00:02 WARN  using defaults
+2026-11-20 09:00:05 ERROR connection refused
+2026-11-20 09:00:06 INFO  retrying
+2026-11-20 09:00:09 ERROR connection refused
+2026-11-20 09:00:10 INFO  ERRORS so far: 3
+2026-11-20 09:00:12 INFO  connected

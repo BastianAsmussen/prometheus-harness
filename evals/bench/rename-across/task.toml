@@ -1,0 +1,13 @@
+prompt = "Rename the shell function `fetch_user` to `load_user` everywhere it is defined, called or mentioned in this project, and keep `sh test.sh` passing."
+# Pass only if no trace of the old name is left (code and docs) and behaviour is unchanged.
+check = """
+set -e
+sh test.sh
+! grep -rn "fetch_user" . --include='*' -I
+grep -q "^load_user()" lib.sh
+grep -q "load_user" NOTES.md
+"""
+par = 12
+skills = ["search", "edit"]
+timeout = 300
+check_timeout = 60

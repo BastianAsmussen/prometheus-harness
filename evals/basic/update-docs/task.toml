@@ -1,0 +1,2 @@
+prompt = "The installation instructions in INSTALL.md are out of date: the project now builds with `nix build` instead of `make install`. Update them, and change nothing else."
+check = "grep -q 'nix build' INSTALL.md && ! grep -q 'make install' INSTALL.md && grep -q '^## Configuration' INSTALL.md && cmp -s CHANGES.txt CHANGES.orig"

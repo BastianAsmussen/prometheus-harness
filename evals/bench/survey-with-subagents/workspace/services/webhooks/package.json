@@ -1,0 +1,6 @@
+{
+  "name": "webhooks",
+  "version": "1.9.2",
+  "main": "index.js",
+  "config": { "port": 4500 }
+}

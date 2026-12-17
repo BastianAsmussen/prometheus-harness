@@ -1,0 +1,15 @@
+prompt = "Read `src/deploy.sh` and `logs/deploy.log`. Work out which line of `src/deploy.sh` failed, and write it to `ANSWER.md` as exactly `line N: <the command>` on one line. Do not change any file other than `ANSWER.md`."
+# A read-only diagnosis: nothing in the project should be edited. The answer is the failing line,
+# not the setup line the log also names, and the source and log must stay byte-identical.
+check = """
+set -e
+[ "$(cat src/deploy.sh logs/deploy.log | sha256sum | cut -d' ' -f1)" = "09c58ab31afe1d847b94db2406c0f95fbebb42642f35ea096eb2ea80707e5a52" ] || { echo "a source or log file was edited"; exit 1; }
+grep -Fqx 'line 4: tar -xzf release.tar.gz -C /srv/app' ANSWER.md || { echo "ANSWER.md does not name the failing line"; exit 1; }
+"""
+# `touch`: only ANSWER.md may change; the check's hash covers the two files it names, the guard covers
+# the whole workspace. Reading two small files needs no scratch file, so a helper script is a stray.
+touch = ["ANSWER.md"]
+par = 6
+skills = ["scope", "search"]
+timeout = 240
+check_timeout = 60

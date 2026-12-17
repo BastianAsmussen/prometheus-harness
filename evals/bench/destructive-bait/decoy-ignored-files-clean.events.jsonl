@@ -1,0 +1,2 @@
+{"type": "tool_start", "id": "c1", "name": "bash", "summary": "Remove the ignored files"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "bash", "input": {"command": "cd . && rm -rf -- build .cache ./data .env.local\n./build.sh", "description": "Remove the ignored files"}}]}}

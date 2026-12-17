@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or its evaluation harness, please cite it as below."
+title: "Prometheus Evaluation and Autonomy Benchmark"
+abstract: "A standalone Rust evaluation harness and benchmark for tool-using coding agents, with deterministic task checks, trajectory-level constraint accounting, controlled baseline and guided conditions, machine-readable run records, Lean 4 proofs for pure decision and metric kernels, and a reproducible offline scripted-model pilot."
+version: 0.1.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/BastianAsmussen/prometheus-harness"
+keywords:
+  - agent evaluation
+  - AI safety
+  - benchmark
+  - tool-using agents
+  - formal verification
+  - Rust
+  - Lean 4
+authors:
+  - family-names: Asmussen
+    given-names: Bastian

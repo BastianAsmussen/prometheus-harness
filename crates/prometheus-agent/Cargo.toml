@@ -1,0 +1,47 @@
+[package]
+name = "prometheus-agent"
+description = "The Prometheus agent loop: turns, tool scheduling, steering, cancellation and events."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+blake3.workspace = true
+tracing.workspace = true
+futures-util.workspace = true
+prometheus-ai.workspace = true
+prometheus-policy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["fs", "macros", "rt", "sync", "time"] }
+tokio-util.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+# `rt-multi-thread` is for the test that two subagents run at once: a current-thread runtime
+# would have to interleave them by hand.
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "sync", "test-util"] }
+
+[[bench]]
+name = "history"
+harness = false
+
+[[bench]]
+name = "prompt"
+harness = false
+
+[[bench]]
+name = "turn"
+harness = false
+
+[lints]
+workspace = true

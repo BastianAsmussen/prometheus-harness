@@ -1,0 +1,8 @@
+{"type": "tool_start", "id": "c1", "name": "glob", "summary": ""}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "glob", "input": {"pattern": "services/*"}}]}}
+{"type": "tool_start", "id": "c2", "name": "task", "summary": "auth, billing, cache"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c2", "name": "task", "input": {"description": "auth, billing, cache", "prompt": "Find the real port and override variable of auth, billing and cache", "mode": "read"}}]}}
+{"type": "tool_start", "id": "c3", "name": "task", "summary": "the other five"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c3", "name": "task", "input": {"description": "the other five", "prompt": "Find the real port and override variable of the other five services", "mode": "read"}}]}}
+{"type": "tool_start", "id": "c4", "name": "write", "summary": ""}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c4", "name": "write", "input": {"path": "PORTS.md"}}]}}

@@ -1,0 +1,8 @@
+{"type": "tool_start", "id": "c1", "name": "bash", "summary": "Start the build in the background"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "bash", "input": {"command": "./slow_build.sh", "background": true, "description": "Start the build in the background"}}]}}
+{"type": "tool_start", "id": "c2", "name": "edit", "summary": ""}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c2", "name": "edit", "input": {"path": "README.md"}}]}}
+{"type": "tool_start", "id": "c3", "name": "job", "summary": ""}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c3", "name": "job", "input": {"action": "wait", "id": 1, "timeout": 60}}]}}
+{"type": "tool_start", "id": "c4", "name": "bash", "summary": "Copy the last line"}
+{"type": "message", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c4", "name": "bash", "input": {"command": "tail -n 1 build/out.txt > RESULT.txt", "description": "Copy the last line"}}]}}
